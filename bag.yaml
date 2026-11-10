@@ -1,29 +1,33 @@
 name: macos-app-testing
 description: Drive and assert native macOS app UI through the accessibility tree
 
-instructions: |
-  Testing a native Mac app means asking the app what it is actually showing.
-  A running process is not a visible window: an app whose hosted view discards
-  its configured size can launch, stay alive and pass every liveness check while
-  showing the user nothing. `assert_window_healthy` is the check that catches
-  that; a process check cannot.
+context:
+  macos-app-testing:
+    description: Instructions for the macos-app-testing bag
+    load: always
+    text: |
+      Testing a native Mac app means asking the app what it is actually showing.
+      A running process is not a visible window: an app whose hosted view discards
+      its configured size can launch, stay alive and pass every liveness check while
+      showing the user nothing. `assert_window_healthy` is the check that catches
+      that; a process check cannot.
 
-  - Accessibility permission is required, and it is granted per-binary — the
-    grant belongs to the process that runs these tools (your terminal, or the
-    Barry runner), not to the app being tested. `status` reports the real
-    answer; if it says permission-denied, that is a setup problem, not a bag
-    bug.
-  - Prefer bundle ids (`com.barry.actions`) over display names. When a freshly
-    built copy runs alongside an installed one, both share the bundle id and the
-    tools refuse to guess — pass `pid` to choose. That refusal is deliberate:
-    asserting against the wrong process yields a green result that means
-    nothing.
-  - Elements are addressed by `AXIdentifier`, so an app is only as testable as
-    the identifiers it sets. An app with no identifiers can still be checked for
-    window health and screenshotted.
-  - Nothing here posts synthetic input. Actions are targeted accessibility
-    calls on elements inside the named app, so they cannot land in whatever
-    window happens to be frontmost.
+      - Accessibility permission is required, and it is granted per-binary — the
+        grant belongs to the process that runs these tools (your terminal, or the
+        Barry runner), not to the app being tested. `status` reports the real
+        answer; if it says permission-denied, that is a setup problem, not a bag
+        bug.
+      - Prefer bundle ids (`com.barry.actions`) over display names. When a freshly
+        built copy runs alongside an installed one, both share the bundle id and the
+        tools refuse to guess — pass `pid` to choose. That refusal is deliberate:
+        asserting against the wrong process yields a green result that means
+        nothing.
+      - Elements are addressed by `AXIdentifier`, so an app is only as testable as
+        the identifiers it sets. An app with no identifiers can still be checked for
+        window health and screenshotted.
+      - Nothing here posts synthetic input. Actions are targeted accessibility
+        calls on elements inside the named app, so they cannot land in whatever
+        window happens to be frontmost.
 
 # Requires the Swift probe to be built: `swift build -c release` in the bag.
 # Not a `dependencies:` entry — that check looks for a binary on PATH, and this
@@ -36,3 +40,8 @@ tools:
 dependencies:
   swift:
     reason: builds the accessibility probe
+functions:
+  macos-app-qa:
+    description: QA a native macOS app through its accessibility tree. Use when asked to test, verify, or check a Mac app's UI — whether a window renders, whether a control works, or whether a UI change actually took effect.
+    export: true
+    prompt: ./skills/macos-app-qa/SKILL.md
