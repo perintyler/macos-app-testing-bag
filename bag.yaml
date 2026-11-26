@@ -40,8 +40,3 @@ tools:
 dependencies:
   swift:
     reason: builds the accessibility probe
-functions:
-  macos-app-qa:
-    description: QA a native macOS app through its accessibility tree. Use when asked to test, verify, or check a Mac app's UI — whether a window renders, whether a control works, or whether a UI change actually took effect.
-    export: true
-    prompt: ./skills/macos-app-qa/SKILL.md
