@@ -34,6 +34,7 @@ export const status = defineTool({
     "Whether UI testing can run at all: is Accessibility permission granted, and is the target app running. " +
     "Lists every process matching the app so an ambiguous target is visible before an assertion depends on it.",
   schema: { app: z.string().optional().describe("Optional app to also report on") },
+  paths: [],
   handler: async ({ app }) => runProbe(app ? ["status", "--app", app] : ["status"]),
 });
 
@@ -43,6 +44,7 @@ export const listRunningApps = defineTool({
   name: "list_running_apps",
   description: "Running applications with their bundle ids and pids — how to find the name to pass as `app`.",
   schema: {},
+  paths: [],
   handler: async () => runProbe(["list-apps"]),
 });
 
@@ -57,6 +59,7 @@ export const snapshotUi = defineTool({
     ...appSchema,
     max_depth: z.number().int().min(1).max(100).optional().describe("How deep to walk (default 40)"),
   },
+  paths: [],
   handler: async ({ app, pid, max_depth }) =>
     runProbe([
       ...probeArgs("snapshot", { app }),
@@ -71,6 +74,7 @@ export const listWindows = defineTool({
   name: "list_windows",
   description: "The app's windows with their titles and frames.",
   schema: appSchema,
+  paths: [],
   handler: async ({ app, pid }) => runProbe([...probeArgs("windows", { app }), ...withPid(pid)]),
 });
 
@@ -84,6 +88,7 @@ export const findElement = defineTool({
     selector: z.string().describe(selectorHelp),
     timeout_seconds: z.number().min(0).max(120).optional().describe("Poll this long for a match before failing"),
   },
+  paths: [],
   handler: async ({ app, pid, selector, timeout_seconds }) =>
     runProbe([...probeArgs("find", { app, selector, timeoutSeconds: timeout_seconds }), ...withPid(pid)], {
       timeoutSeconds: timeout_seconds,
@@ -102,6 +107,7 @@ export const waitForElement = defineTool({
     selector: z.string().describe(selectorHelp),
     timeout_seconds: z.number().min(0).max(120).default(10).describe("How long to poll"),
   },
+  paths: [],
   handler: async ({ app, pid, selector, timeout_seconds }) =>
     runProbe([...probeArgs("wait", { app, selector, timeoutSeconds: timeout_seconds }), ...withPid(pid)], {
       timeoutSeconds: timeout_seconds,
@@ -139,6 +145,7 @@ export const assertWindowHealthy = defineTool({
       .describe("Minimum elements in the window subtree — an empty hosted view fails (default 3)"),
     timeout_seconds: z.number().min(0).max(120).optional().describe("Poll this long for the window to appear"),
   },
+  paths: [],
   handler: async ({ app, pid, selector, min_width, min_height, min_elements, timeout_seconds }) => {
     const extra = [
       ...withPid(pid),
@@ -164,6 +171,7 @@ export const screenshotApp = defineTool({
     ...appSchema,
     output_path: z.string().describe("Where to write the .png (absolute path)"),
   },
+  paths: ["output_path"],
   handler: async ({ app, pid, output_path }) =>
     runProbe([...probeArgs("screenshot", { app }), ...withPid(pid), "--output", output_path]),
 });
@@ -190,6 +198,7 @@ export const clickElement = defineTool({
     action: z.string().optional().describe("AX action to perform (default AXPress)"),
     timeout_seconds: z.number().min(0).max(120).optional().describe("Poll this long for the element"),
   },
+  paths: [],
   handler: async ({ app, pid, selector, action, timeout_seconds }) =>
     runProbe(
       probeArgs("perform", {
@@ -215,6 +224,7 @@ export const setElementValue = defineTool({
     value: z.string().describe("Value to set. A numeric string sets a number (scroll bars, sliders)."),
     timeout_seconds: z.number().min(0).max(120).optional().describe("Poll this long for the element"),
   },
+  paths: [],
   handler: async ({ app, pid, selector, value, timeout_seconds }) =>
     runProbe(
       probeArgs("set-value", {
